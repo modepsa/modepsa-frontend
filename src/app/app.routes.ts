@@ -29,6 +29,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
+        path: 'ventas',
+        canActivate: [rolGuard],
+        data: { roles: ['VENDEDOR'] },
+        children: [
+          { path: 'clientes', title: 'Mantenedor de Clientes', loadComponent: () => import('./componentes/ventas/mante-clientes/mante-clientes').then((m) => m.ManteClientes) },
+        ],
+      },
+      {
         path: 'admin',
         canActivate: [rolGuard],
         data: { roles: ['ADMINISTRADOR'] },
