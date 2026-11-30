@@ -1,0 +1,37 @@
+.pasos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+.pasos li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.4rem 1rem 0.4rem 0.5rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--mp-line);
+  font-weight: 600;
+  color: var(--mp-gray);
+}
+.pasos .num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eceff4;
+  color: #2f3747;
+  font-weight: 800;
+}
+.pasos li.actual { border-color: var(--mp-blue); color: var(--mp-blue-dark); }
+.pasos li.actual .num { background: var(--mp-blue); color: #fff; }
+.pasos li.hecho .num { background: var(--mp-ok-bg); color: var(--mp-ok); }
+.buscador { max-width: 380px; }
+.cant { max-width: 120px; text-align: right; }
+.resumen { background: var(--mp-blue-soft); border-radius: 12px; }

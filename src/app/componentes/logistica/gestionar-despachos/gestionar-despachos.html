@@ -1,0 +1,151 @@
+<div class="mb-4">
+    <p class="eyebrow mb-2">Área de Logística</p>
+    <h2 class="h3 mb-1">Gestionar despachos</h2>
+    <p class="muted mb-0">Registre la salida de mercadería en tres pasos. Al confirmar se descuenta el stock físico.</p>
+</div>
+
+<ol class="pasos" aria-label="Progreso del despacho">
+    @for (p of pasos; track p.n) {
+        <li [class.actual]="paso() === p.n" [class.hecho]="paso() > p.n" [attr.aria-current]="paso() === p.n ? 'step' : null">
+            <span class="num">
+                @if (paso() > p.n) { <i class="bi bi-check-lg" aria-hidden="true"></i> } @else { {{ p.n }} }
+            </span>
+            {{ p.texto }}
+        </li>
+    }
+</ol>
+
+@if (aviso(); as a) {
+    <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+}
+
+<section class="card mb-4">
+    <div class="card-body p-3 p-md-4">
+        @switch (paso()) {
+            @case (1) {
+                <h3 class="h5 mb-3">Paso 1 · Seleccione la venta a despachar</h3>
+                <label class="form-label" for="d-buscar">Factura o boleta, DNI/RUC o cliente</label>
+                <input id="d-buscar" type="search" class="form-control mb-3 buscador" placeholder="Ej. F-000003"
+                    [value]="busqueda()" (input)="busqueda.set(valor($event))">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th scope="col">Documento</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col" class="text-end">Total</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Seleccionar</span></th></tr></thead>
+                        <tbody>
+                            @for (v of pendientes(); track v.id) {
+                                <tr>
+                                    <td class="fw-semibold">{{ documento(v) }}</td>
+                                    <td>{{ v.clienteNombre }}<span class="d-block small muted">{{ v.clienteDocumento }}</span></td>
+                                    <td>{{ v.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</td>
+                                    <td class="text-end">{{ v.total | currency: 'PEN' : 'symbol-narrow' }}</td>
+                                    <td><span class="tag">{{ etiqueta[v.estado] }}</span></td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-primary" (click)="seleccionar(v)">Seleccionar <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                                    </td>
+                                </tr>
+                            } @empty {
+                                <tr><td colspan="6" class="text-center muted py-4">{{ cargando() ? 'Cargando…' : 'No hay ventas pendientes de despacho.' }}</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @case (2) {
+                <h3 class="h5 mb-1">Paso 2 · Cantidades a despachar</h3>
+                <p class="muted mb-3">{{ venta() ? documento(venta()!) : '' }} · {{ venta()?.clienteNombre }}</p>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th scope="col">Producto</th><th scope="col" class="text-end">Vendido</th><th scope="col" class="text-end">Pendiente</th><th scope="col" class="text-end">A despachar</th></tr></thead>
+                        <tbody>
+                            @for (l of lineas(); track l.id) {
+                                <tr [class.fila-alerta]="l.aDespachar > l.pendiente">
+                                    <td><span class="fw-semibold d-block">{{ l.codigoArticulo }}</span><span class="small muted">{{ l.articulo }}</span></td>
+                                    <td class="text-end">{{ l.cantidad | number }}</td>
+                                    <td class="text-end">{{ l.pendiente | number }}</td>
+                                    <td class="text-end">
+                                        <label class="visually-hidden" [for]="'d-cant-' + l.id">Cantidad a despachar de {{ l.codigoArticulo }}</label>
+                                        <input [id]="'d-cant-' + l.id" type="number" min="0" [max]="l.pendiente"
+                                            class="form-control cant ms-auto" [value]="l.aDespachar" (input)="cambiarCantidad(l.id, $event)">
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="btn-group-gap mt-4">
+                    <button type="button" class="btn btn-outline-secondary" (click)="atras()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Atrás</button>
+                    <button type="button" class="btn btn-primary" (click)="aConfirmacion()">Siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </div>
+            }
+
+            @case (3) {
+                <h3 class="h5 mb-3">Paso 3 · Confirmación</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="d-transporte">Unidad de transporte</label>
+                        <select id="d-transporte" class="form-select" [value]="transporteId() ?? ''"
+                            (change)="transporteId.set(valor($event) ? +valor($event) : null)">
+                            <option value="">Seleccione una unidad activa…</option>
+                            @for (t of transportes(); track t.id) {
+                                <option [value]="t.id">{{ t.placa }} · {{ t.tipo }}</option>
+                            }
+                        </select>
+                        @if (transportes().length === 0) {
+                            <p class="small text-danger mt-1 mb-0">No hay unidades activas. Regístrelas en Mantenedor de Transporte.</p>
+                        }
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="d-fecha">Fecha de salida</label>
+                        <input id="d-fecha" type="date" class="form-control" [value]="fechaSalida()" (change)="fechaSalida.set(valor($event))">
+                    </div>
+                </div>
+
+                <div class="resumen p-3 mb-3">
+                    <p class="mb-2"><strong>Documento:</strong> {{ venta() ? documento(venta()!) : '' }} · {{ venta()?.clienteNombre }}</p>
+                    <p class="mb-2"><strong>Unidad:</strong> {{ transporteSeleccionado()?.placa ?? '—' }} · <strong>Salida:</strong> {{ fechaSalida() | date: 'dd/MM/yyyy' }}</p>
+                    <ul class="mb-0">
+                        @for (l of lineas(); track l.id) {
+                            @if (l.aDespachar > 0) {
+                                <li>{{ l.aDespachar }} × {{ l.codigoArticulo }} — {{ l.articulo }}</li>
+                            }
+                        }
+                    </ul>
+                </div>
+
+                <div class="btn-group-gap">
+                    <button type="button" class="btn btn-outline-secondary" (click)="atras()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Atrás</button>
+                    <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="confirmar()">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> {{ guardando() ? 'Registrando…' : 'Confirmar despacho' }}
+                    </button>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header py-3"><h3 class="h6 mb-0">Despachos registrados</h3></div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Venta</th><th scope="col">Unidad</th><th scope="col">Salida</th><th scope="col">Productos</th><th scope="col">Responsable</th><th scope="col">Estado</th></tr></thead>
+            <tbody>
+                @for (d of despachos(); track d.id) {
+                    <tr>
+                        <td class="fw-semibold">Venta #{{ d.ventaId }}</td>
+                        <td>{{ d.transportePlaca ?? '—' }}</td>
+                        <td>{{ d.fechaSalida | date: 'dd/MM/yyyy' }}</td>
+                        <td>
+                            @for (i of d.detalles; track i.id) {
+                                <span class="d-block small">{{ i.cantidad | number }} × {{ i.articulo }}</span>
+                            }
+                        </td>
+                        <td>{{ d.registradoPor }}</td>
+                        <td><span class="tag">{{ d.estado }}</span></td>
+                    </tr>
+                } @empty {
+                    <tr><td colspan="6" class="text-center muted py-4">Aún no se registraron despachos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

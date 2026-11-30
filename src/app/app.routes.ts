@@ -47,6 +47,7 @@ export const routes: Routes = [
         children: [
           { path: 'productos', title: 'Mantenedor de Productos', loadComponent: () => import('./componentes/logistica/mante-productos/mante-productos').then((m) => m.ManteProductos) },
           { path: 'transporte', title: 'Mantenedor de Transporte', loadComponent: () => import('./componentes/logistica/mante-transporte/mante-transporte').then((m) => m.ManteTransporte) },
+          { path: 'despachos', title: 'Gestionar Despachos', loadComponent: () => import('./componentes/logistica/gestionar-despachos/gestionar-despachos').then((m) => m.GestionarDespachos) },
           { path: 'inventario', title: 'Gestionar Inventario', loadComponent: () => import('./componentes/logistica/gestionar-inventario/gestionar-inventario').then((m) => m.GestionarInventario) },
         ],
       },
