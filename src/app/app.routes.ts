@@ -35,6 +35,7 @@ export const routes: Routes = [
         children: [
           { path: 'clientes', title: 'Mantenedor de Clientes', loadComponent: () => import('./componentes/ventas/mante-clientes/mante-clientes').then((m) => m.ManteClientes) },
           { path: 'productos', title: 'Consulta de Productos', loadComponent: () => import('./componentes/ventas/consulta-productos/consulta-productos').then((m) => m.ConsultaProductos) },
+          { path: 'facturacion', title: 'Facturación', loadComponent: () => import('./componentes/ventas/facturacion/facturacion').then((m) => m.Facturacion) },
         ],
       },
       {

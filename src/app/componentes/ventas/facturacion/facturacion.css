@@ -1,0 +1,32 @@
+.correlativo {
+  background: #fff;
+  border: 1px solid var(--mp-line);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  text-align: right;
+}
+.tipo { min-width: 120px; flex: 1 1 0; }
+.doc { max-width: 260px; }
+.cliente {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--mp-ok-bg);
+  color: var(--mp-ok);
+}
+@media (min-width: 1200px) {
+  .resumen { position: sticky; top: 88px; }
+}
+.fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eef0f4;
+}
+.fila dt { font-weight: 500; color: var(--mp-gray); }
+.fila dd { margin: 0; font-weight: 600; }
+.fila.total { border-bottom: none; padding-top: 0.9rem; }
+.fila.total dt, .fila.total dd { font: 800 1.25rem/1.2 'Montserrat', sans-serif; color: #0d1530; }

@@ -1,0 +1,189 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">Área de Ventas</p>
+        <h2 class="h3 mb-1">Facturación electrónica</h2>
+        <p class="muted mb-0">Emita boletas y facturas. El stock se valida y se reserva al registrar la venta.</p>
+    </div>
+    <div class="correlativo" aria-live="polite">
+        <span class="small muted d-block">N.° de comprobante</span>
+        <span class="fw-bold">Se asigna al emitir</span>
+    </div>
+</div>
+
+@if (aviso(); as a) {
+    <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <!-- 1. Comprobante -->
+        <section class="card mb-3" aria-labelledby="t-comprobante">
+            <div class="card-header py-3"><h3 id="t-comprobante" class="h6 mb-0">1. Comprobante</h3></div>
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-xxl-5">
+                        <span class="form-label d-block" id="lbl-tipo-comp">Tipo de comprobante</span>
+                        <div class="btn-group-gap" role="radiogroup" aria-labelledby="lbl-tipo-comp">
+                            <button type="button" class="btn tipo" role="radio" [attr.aria-checked]="tipo() === 'BOLETA'"
+                                [class.btn-primary]="tipo() === 'BOLETA'" [class.btn-outline-primary]="tipo() !== 'BOLETA'"
+                                (click)="cambiarTipo('BOLETA')">
+                                <i class="bi bi-receipt" aria-hidden="true"></i> Boleta
+                            </button>
+                            <button type="button" class="btn tipo" role="radio" [attr.aria-checked]="tipo() === 'FACTURA'"
+                                [class.btn-primary]="tipo() === 'FACTURA'" [class.btn-outline-primary]="tipo() !== 'FACTURA'"
+                                (click)="cambiarTipo('FACTURA')">
+                                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Factura
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xxl-4">
+                        <label class="form-label" for="f-medio">Medio de pago</label>
+                        <select id="f-medio" class="form-select" [value]="metodoPago()" (change)="metodoPago.set($any(valor($event)))">
+                            @for (m of metodosPago; track m.valor) {
+                                <option [value]="m.valor">{{ m.etiqueta }}</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Cliente -->
+        <section class="card mb-3" aria-labelledby="t-cliente">
+            <div class="card-header py-3"><h3 id="t-cliente" class="h6 mb-0">2. Cliente</h3></div>
+            <div class="card-body">
+                <label class="form-label" for="f-documento">DNI o RUC del cliente</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <input id="f-documento" class="form-control doc" inputmode="numeric" maxlength="11"
+                        [value]="documento()" (input)="documento.set(valor($event))" (keyup.enter)="buscarCliente()">
+                    <button type="button" class="btn btn-outline-primary" (click)="buscarCliente()">
+                        <i class="bi bi-search" aria-hidden="true"></i> Buscar
+                    </button>
+                </div>
+
+                @if (cliente(); as c) {
+                    <div class="cliente mt-3">
+                        <i class="bi bi-person-check-fill fs-4" aria-hidden="true"></i>
+                        <div>
+                            <p class="fw-bold mb-0">{{ nombre(c) }}</p>
+                            <p class="small mb-0">{{ c.tipoDocumento }} {{ c.numeroDocumento }}{{ c.direccion ? ' · ' + c.direccion : '' }}</p>
+                        </div>
+                    </div>
+                    @if (facturaSinRuc()) {
+                        <p class="small text-danger fw-semibold mt-2 mb-0">
+                            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                            La factura requiere un cliente con RUC. Para clientes con DNI emita una boleta.
+                        </p>
+                    }
+                }
+                @if (clienteNoEncontrado()) {
+                    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 mt-3 mb-0" role="status">
+                        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                        <span class="flex-grow-1">El documento {{ documento() }} no está registrado.</span>
+                        <a class="btn btn-sm btn-primary" routerLink="/ventas/clientes"
+                            [queryParams]="{ documento: documento(), volver: 'facturacion' }">
+                            <i class="bi bi-person-plus" aria-hidden="true"></i> Registrar cliente
+                        </a>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- 3. Productos -->
+        <section class="card" aria-labelledby="t-productos">
+            <div class="card-header py-3"><h3 id="t-productos" class="h6 mb-0">3. Productos</h3></div>
+            <div class="card-body">
+                <div class="row g-2 align-items-end mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="f-producto">Producto</label>
+                        <select id="f-producto" class="form-select" [value]="productoSeleccionado() ?? ''"
+                            (change)="productoSeleccionado.set(valor($event) ? +valor($event) : null)">
+                            <option value="">Seleccione un producto…</option>
+                            @for (p of productos(); track p.id) {
+                                <option [value]="p.id" [disabled]="p.stockDisponible <= 0">
+                                    {{ p.codigo }} · {{ p.nombre }} {{ p.stockDisponible <= 0 ? '(sin stock)' : '' }}
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label" for="f-cantidad">Cantidad</label>
+                        <input id="f-cantidad" type="number" min="1" class="form-control" [value]="cantidad()"
+                            (input)="cantidad.set(+valor($event))" (keyup.enter)="agregar()">
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <button type="button" class="btn btn-primary w-100" (click)="agregar()">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+                @if (seleccionado(); as p) {
+                    <p class="small mb-3">
+                        Disponible para esta venta:
+                        <app-stock-pill [disponible]="disponibleSeleccionado()" [minimo]="p.stockMinimo" [unidad]="p.unidadMedida"></app-stock-pill>
+                    </p>
+                }
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col" class="text-end">Cant.</th><th scope="col" class="text-end">P. unit.</th><th scope="col" class="text-end">Importe</th><th scope="col"><span class="visually-hidden">Quitar</span></th></tr>
+                        </thead>
+                        <tbody>
+                            @for (d of detalle(); track d.productoId) {
+                                <tr [class.fila-alerta]="d.excede">
+                                    <td class="fw-semibold">{{ d.producto.codigo }}</td>
+                                    <td>
+                                        {{ d.producto.nombre }}
+                                        @if (d.excede) {
+                                            <span class="d-block small text-danger fw-semibold"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Supera el stock disponible</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">{{ d.cantidad }}</td>
+                                    <td class="text-end">{{ d.producto.precioUnitario | currency: 'PEN' : 'symbol-narrow' }}</td>
+                                    <td class="text-end">{{ d.subtotal | currency: 'PEN' : 'symbol-narrow' }}</td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="quitar(d.productoId)" [attr.aria-label]="'Quitar ' + d.producto.codigo">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            } @empty {
+                                <tr><td colspan="6" class="text-center muted py-4">Aún no se agregaron productos.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Resumen -->
+    <div class="col-xl-4">
+        <section class="card resumen" aria-labelledby="t-resumen">
+            <div class="card-header py-3"><h3 id="t-resumen" class="h6 mb-0">Resumen</h3></div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <div class="fila"><dt>Comprobante</dt><dd>{{ tipo() === 'BOLETA' ? 'Boleta' : 'Factura' }}</dd></div>
+                    <div class="fila"><dt>Cliente</dt><dd class="text-end">{{ cliente() ? nombre(cliente()!) : '—' }}</dd></div>
+                    <div class="fila"><dt>Op. gravada</dt><dd>{{ subtotal() | currency: 'PEN' : 'symbol-narrow' }}</dd></div>
+                    <div class="fila"><dt>IGV (18 %)</dt><dd>{{ igv() | currency: 'PEN' : 'symbol-narrow' }}</dd></div>
+                    <div class="fila total"><dt>Total</dt><dd>{{ total() | currency: 'PEN' : 'symbol-narrow' }}</dd></div>
+                </dl>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="button" class="btn btn-primary" [disabled]="!puedeEmitir()" (click)="emitir()">
+                        @if (guardando()) {
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Emitiendo…
+                        } @else {
+                            <i class="bi bi-send-check" aria-hidden="true"></i> Emitir comprobante
+                        }
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" (click)="limpiar()">Cancelar venta</button>
+                </div>
+                @if (!cliente() || lineas().length === 0) {
+                    <p class="small muted mt-3 mb-0">Para emitir, seleccione un cliente y agregue al menos un producto.</p>
+                }
+            </div>
+        </section>
+    </div>
+</div>
