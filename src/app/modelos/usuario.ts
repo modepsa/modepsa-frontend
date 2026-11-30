@@ -31,5 +31,8 @@ export interface UsuarioGuardar {
     password?: string | null;
 }
 
+// Misma regla que UsuarioRequestDTO del backend: 8 a 20 caracteres con mayúscula, minúscula, número y símbolo
+export const PATRON_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#._-])[A-Za-z\d@$!%*?&#._-]{8,20}$/;
+
 export const ROLES: Rol[] = ['VENDEDOR', 'ALMACENERO', 'ADMINISTRADOR'];
 export const ESTADOS: Estado[] = ['ACTIVO', 'INACTIVO'];

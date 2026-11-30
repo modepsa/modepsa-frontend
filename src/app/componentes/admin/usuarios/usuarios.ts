@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { ESTADOS, Estado, Rol, ROLES, Usuario, UsuarioGuardar } from '../../../modelos/usuario';
+import { ESTADOS, Estado, PATRON_PASSWORD, Rol, ROLES, Usuario, UsuarioGuardar } from '../../../modelos/usuario';
 import { Sucursal } from '../../../modelos/sucursal';
 import { UsuarioService } from '../../../servicios/usuario-service';
 import { SucursalService } from '../../../servicios/sucursal-service';
@@ -60,7 +60,7 @@ export class Usuarios {
     sucursalId: [null as number | null, Validators.required],
     rol: ['VENDEDOR' as Rol, Validators.required],
     estado: ['ACTIVO' as Estado, Validators.required],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    password: ['', [Validators.required, Validators.pattern(PATRON_PASSWORD)]],
   });
 
   constructor() {
@@ -97,7 +97,7 @@ export class Usuarios {
   protected nuevo(): void {
     this.editando.set(null);
     this.form.reset({ rol: 'VENDEDOR', estado: 'ACTIVO', edad: null, sucursalId: this.sucursales()[0]?.id ?? null });
-    this.form.controls.password.setValidators([Validators.required, Validators.minLength(8), Validators.maxLength(72)]);
+    this.form.controls.password.setValidators([Validators.required, Validators.pattern(PATRON_PASSWORD)]);
     this.form.controls.password.updateValueAndValidity();
     this.abrirFormulario();
   }
@@ -117,7 +117,7 @@ export class Usuarios {
       password: '',
     });
     // Al editar, la contraseña es opcional: si se deja vacía se conserva la actual
-    this.form.controls.password.setValidators([Validators.minLength(8), Validators.maxLength(72)]);
+    this.form.controls.password.setValidators([Validators.pattern(PATRON_PASSWORD)]);
     this.form.controls.password.updateValueAndValidity();
     this.abrirFormulario();
   }
