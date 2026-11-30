@@ -1,0 +1,167 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">Área de Logística</p>
+        <h2 class="h3 mb-1">Inventario · {{ sucursal() }}</h2>
+        <p class="muted mb-0">Stock de productos terminados de su sucursal. Se emite una alerta cuando un producto llega a su stock mínimo de seguridad.</p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" (click)="cargar()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+    </button>
+</div>
+
+@if (aviso(); as a) {
+    <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+}
+
+<!-- Alertas de reposición -->
+<section class="mb-4" aria-labelledby="t-alertas">
+    <h3 id="t-alertas" class="section-title mb-3">
+        <i class="bi bi-bell-fill text-danger" aria-hidden="true"></i> Alertas de reposición ({{ alertas().length }})
+    </h3>
+    @if (alertas().length > 0) {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" role="alert">
+            @for (i of alertas(); track i.id) {
+                <div class="col">
+                    <article class="alerta h-100">
+                        <i class="bi bi-exclamation-triangle-fill fs-4" aria-hidden="true"></i>
+                        <div>
+                            <p class="fw-bold mb-1">{{ i.articulo }}</p>
+                            <p class="mb-0 small">
+                                Quedan <strong>{{ i.stockDisponible | number }} {{ i.unidadMedida }}</strong>
+                                (mínimo {{ i.stockMinimo | number }})
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    } @else if (!cargando()) {
+        <p class="pill pill-ok">Todo el inventario está por encima del stock mínimo.</p>
+    }
+</section>
+
+<!-- Abrir inventario de un producto nuevo -->
+@if (sinInventario().length > 0) {
+    <section class="card mb-4" aria-labelledby="t-abrir">
+        <div class="card-header py-3"><h3 id="t-abrir" class="h6 mb-0">Registrar stock inicial de un producto</h3></div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="i-producto">Producto sin inventario</label>
+                    <select id="i-producto" class="form-select" [value]="nuevoProducto() ?? ''"
+                        (change)="nuevoProducto.set(valor($event) ? +valor($event) : null)">
+                        <option value="">Seleccione…</option>
+                        @for (p of sinInventario(); track p.id) {
+                            <option [value]="p.id">{{ p.codigo }} · {{ p.nombre }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 col-6">
+                    <label class="form-label" for="i-stock">Stock inicial</label>
+                    <input id="i-stock" type="number" min="0" class="form-control" [value]="nuevoStock()" (input)="nuevoStock.set(+valor($event))">
+                </div>
+                <div class="col-md-2 col-6">
+                    <label class="form-label" for="i-minimo">Stock mínimo</label>
+                    <input id="i-minimo" type="number" min="0" class="form-control" [value]="nuevoMinimo()" (input)="nuevoMinimo.set(+valor($event))">
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-primary w-100" [disabled]="guardando()" (click)="abrirInventario()">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Acción sobre una fila (movimiento o stock mínimo) -->
+@if (seleccion(); as s) {
+    <section class="card mb-4 border-primary" aria-labelledby="t-accion">
+        <div class="card-header py-3">
+            <h3 id="t-accion" class="h6 mb-0">
+                {{ s.accion === 'movimiento' ? 'Registrar movimiento' : 'Cambiar stock mínimo' }} · {{ s.inventario.codigoArticulo }} {{ s.inventario.articulo }}
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                @if (s.accion === 'movimiento') {
+                    <div class="col-md-3">
+                        <label class="form-label" for="m-tipo">Tipo</label>
+                        <select id="m-tipo" class="form-select" [value]="tipoMovimiento()" (change)="tipoMovimiento.set($any(valor($event)))">
+                            <option value="ENTRADA">Entrada (ingreso)</option>
+                            <option value="AJUSTE_SALIDA">Ajuste de salida</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label" for="m-cantidad">Cantidad</label>
+                        <input id="m-cantidad" type="number" min="1" class="form-control" [value]="cantidad()" (input)="cantidad.set(+valor($event))">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="m-motivo">Motivo</label>
+                        <input id="m-motivo" class="form-control" maxlength="250" placeholder="Ej. Ingreso de producción" [value]="motivo()" (input)="motivo.set(valor($event))">
+                    </div>
+                } @else {
+                    <div class="col-md-3">
+                        <label class="form-label" for="m-minimo">Nuevo stock mínimo</label>
+                        <input id="m-minimo" type="number" min="0" class="form-control" [value]="minimo()" (input)="minimo.set(+valor($event))">
+                    </div>
+                }
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" class="btn btn-primary flex-grow-1" [disabled]="guardando()" (click)="guardarAccion()">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" (click)="seleccion.set(null)">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="card">
+    <div class="card-header py-3"><h3 class="h6 mb-0">Productos en inventario ({{ registros().length }})</h3></div>
+    @if (cargando()) {
+        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></div></div>
+    } @else {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Producto</th>
+                        <th scope="col" class="text-end">Stock físico</th>
+                        <th scope="col" class="text-end">Reservado</th>
+                        <th scope="col" class="text-end">Disponible</th>
+                        <th scope="col" class="text-end">Mínimo</th>
+                        <th scope="col">Semáforo</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (i of registros(); track i.id) {
+                        <tr [class.fila-alerta]="i.alertaStockMinimo">
+                            <td class="fw-semibold">{{ i.codigoArticulo }}</td>
+                            <td>{{ i.articulo }}</td>
+                            <td class="text-end">{{ i.stockFisico | number }} {{ i.unidadMedida }}</td>
+                            <td class="text-end">{{ i.stockReservado | number }}</td>
+                            <td class="text-end" [class.text-danger]="i.alertaStockMinimo" [class.fw-bold]="i.alertaStockMinimo">{{ i.stockDisponible | number }}</td>
+                            <td class="text-end">{{ i.stockMinimo | number }}</td>
+                            <td><app-stock-pill [disponible]="i.stockDisponible" [minimo]="i.stockMinimo"></app-stock-pill></td>
+                            <td class="text-end">
+                                <div class="btn-group-gap justify-content-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="seleccionar(i, 'movimiento')" [attr.aria-label]="'Registrar movimiento de ' + i.codigoArticulo">
+                                        <i class="bi bi-arrow-down-up" aria-hidden="true"></i> <span class="d-none d-xl-inline">Movimiento</span>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="seleccionar(i, 'minimo')" [attr.aria-label]="'Cambiar stock mínimo de ' + i.codigoArticulo">
+                                        <i class="bi bi-sliders" aria-hidden="true"></i> <span class="d-none d-xl-inline">Mínimo</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="8" class="text-center muted py-4">Aún no hay productos con inventario en su sucursal.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

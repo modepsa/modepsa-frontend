@@ -1,0 +1,11 @@
+.alerta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--mp-no-bg);
+  color: var(--mp-no);
+  border: 1px solid #f1c0bd;
+  border-left: 6px solid var(--mp-no);
+}

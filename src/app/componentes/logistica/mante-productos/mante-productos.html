@@ -1,0 +1,125 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">Área de Logística</p>
+        <h2 class="h3 mb-1">Productos terminados</h2>
+        <p class="muted mb-0">Registre los productos que se venden y su precio. El stock se registra en <strong>Gestionar Inventario</strong>.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="nuevo()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
+    </button>
+</div>
+
+@if (aviso(); as a) {
+    <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+}
+
+@if (formVisible()) {
+    <section class="card mb-4" aria-labelledby="t-form-producto">
+        <div class="card-header py-3">
+            <h3 id="t-form-producto" class="h6 mb-0">{{ editando() ? 'Editar ' + editando()!.codigo : 'Nuevo producto' }}</h3>
+        </div>
+        <form class="card-body" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="pr-codigo">Código *</label>
+                    <input id="pr-codigo" class="form-control text-uppercase" formControlName="codigo" [class.is-invalid]="invalido('codigo')">
+                    @if (invalido('codigo')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Hasta 30 caracteres (letras, números, punto o guion).</div>
+                    }
+                </div>
+                <div class="col-md-9">
+                    <label class="form-label" for="pr-nombre">Nombre *</label>
+                    <input id="pr-nombre" class="form-control" formControlName="nombre" [class.is-invalid]="invalido('nombre')">
+                    @if (invalido('nombre')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Ingrese el nombre del producto.</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="pr-descripcion">Descripción</label>
+                    <input id="pr-descripcion" class="form-control" formControlName="descripcion">
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label" for="pr-unidad">Unidad *</label>
+                    <select id="pr-unidad" class="form-select" formControlName="unidadMedida">
+                        <option value="UND">Unidad (UND)</option>
+                        <option value="CTO">Ciento (CTO)</option>
+                        <option value="KG">Kilogramo (KG)</option>
+                        <option value="GLN">Galón (GLN)</option>
+                        <option value="ROL">Rollo (ROL)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label" for="pr-precio">Precio de venta (S/) *</label>
+                    <input id="pr-precio" type="number" min="0.01" step="0.01" class="form-control" formControlName="precioUnitario" [class.is-invalid]="invalido('precioUnitario')">
+                    @if (invalido('precioUnitario')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Debe ser mayor a cero.</div>
+                    }
+                </div>
+            </div>
+            <div class="btn-group-gap mt-4">
+                <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> {{ guardando() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="card">
+    <div class="card-header py-3 d-flex flex-wrap gap-2 align-items-center">
+        <label class="visually-hidden" for="pr-buscar">Buscar</label>
+        <input id="pr-buscar" type="search" class="form-control buscador" placeholder="Buscar por código o nombre"
+            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+        <button type="button" class="btn btn-outline-secondary ms-auto" (click)="cargar()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recargar
+        </button>
+    </div>
+    @if (cargando()) {
+        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></div></div>
+    } @else if (errorCarga()) {
+        <div class="p-3">
+            <app-aviso [aviso]="{ tipo: 'error', texto: errorCarga() }" [cerrable]="false"></app-aviso>
+            <button type="button" class="btn btn-primary" (click)="cargar()">Reintentar</button>
+        </div>
+    } @else {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Producto</th>
+                        <th scope="col">Unidad</th>
+                        <th scope="col" class="text-end">Precio</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (p of registros(); track p.id) {
+                        <tr>
+                            <td class="fw-semibold">{{ p.codigo }}</td>
+                            <td>
+                                <span class="d-block">{{ p.nombre }}</span>
+                                @if (p.descripcion) {
+                                    <span class="small muted">{{ p.descripcion }}</span>
+                                }
+                            </td>
+                            <td>{{ p.unidadMedida }}</td>
+                            <td class="text-end">{{ p.precioUnitario | currency: 'PEN' : 'symbol-narrow' }}</td>
+                            <td class="text-end">
+                                <div class="btn-group-gap justify-content-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="editar(p)" [attr.aria-label]="'Editar ' + p.codigo">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="desactivar(p)">Desactivar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="5" class="text-center muted py-4">No hay productos registrados.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

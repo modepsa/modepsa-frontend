@@ -34,6 +34,16 @@ export const routes: Routes = [
         data: { roles: ['VENDEDOR'] },
         children: [
           { path: 'clientes', title: 'Mantenedor de Clientes', loadComponent: () => import('./componentes/ventas/mante-clientes/mante-clientes').then((m) => m.ManteClientes) },
+          { path: 'productos', title: 'Consulta de Productos', loadComponent: () => import('./componentes/ventas/consulta-productos/consulta-productos').then((m) => m.ConsultaProductos) },
+        ],
+      },
+      {
+        path: 'logistica',
+        canActivate: [rolGuard],
+        data: { roles: ['ALMACENERO'] },
+        children: [
+          { path: 'productos', title: 'Mantenedor de Productos', loadComponent: () => import('./componentes/logistica/mante-productos/mante-productos').then((m) => m.ManteProductos) },
+          { path: 'inventario', title: 'Gestionar Inventario', loadComponent: () => import('./componentes/logistica/gestionar-inventario/gestionar-inventario').then((m) => m.GestionarInventario) },
         ],
       },
       {
