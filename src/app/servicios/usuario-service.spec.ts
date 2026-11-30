@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UsuarioService } from './usuario-service';
-import { UsuarioGuardar } from '../modelos/usuario';
+import { PATRON_PASSWORD, UsuarioGuardar } from '../modelos/usuario';
 import { API_URL } from '../api';
 
 describe('UsuarioService', () => {
@@ -44,6 +44,14 @@ describe('UsuarioService', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body.password).toBeNull();
     req.flush({ id: 5, ...datos });
+  });
+
+  it('la regla de contraseña coincide con la del backend', () => {
+    expect(PATRON_PASSWORD.test('Clave123!')).toBe(true);
+    expect(PATRON_PASSWORD.test('Clave1234')).toBe(false); // sin símbolo
+    expect(PATRON_PASSWORD.test('clave123!')).toBe(false); // sin mayúscula
+    expect(PATRON_PASSWORD.test('Cl1!')).toBe(false); // muy corta
+    expect(PATRON_PASSWORD.test('Clave123!Clave123!Abc')).toBe(false); // más de 20
   });
 
   it('desactiva con DELETE /api/usuarios/{id}', () => {

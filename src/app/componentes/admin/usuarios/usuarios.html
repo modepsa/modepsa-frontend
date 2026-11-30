@@ -105,7 +105,9 @@
                         </button>
                     </div>
                     @if (invalido('password')) {
-                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Entre 8 y 72 caracteres.</div>
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> De 8 a 20 caracteres, con mayúscula, minúscula, número y un símbolo (&#64; $ ! % * ? &amp; # . _ -).</div>
+                    } @else {
+                        <div class="form-text">De 8 a 20 caracteres, con mayúscula, minúscula, número y un símbolo.</div>
                     }
                 </div>
             </div>
