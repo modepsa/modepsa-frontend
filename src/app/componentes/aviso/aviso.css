@@ -1,0 +1,5 @@
+.alert { border-radius: 12px; font-weight: 500; }
+.alert-success { background: var(--mp-ok-bg); color: var(--mp-ok); border-color: #b9e2c7; }
+.alert-danger { background: var(--mp-no-bg); color: var(--mp-no); border-color: #f1c0bd; }
+.alert-warning { background: var(--mp-warn-bg); color: var(--mp-warn); border-color: #f3d79a; }
+.alert-primary { background: var(--mp-blue-soft); color: var(--mp-blue-dark); border-color: #c4cfe9; }

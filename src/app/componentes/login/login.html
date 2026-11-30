@@ -1,0 +1,68 @@
+<main class="login-fondo">
+    <section class="card login-card" aria-labelledby="titulo-login">
+        <div class="card-body p-4 p-sm-5">
+            <div class="text-center mb-4">
+                <span class="logo" aria-hidden="true"><i class="bi bi-nut-fill"></i></span>
+                <p class="marca mb-0">MODEPSA</p>
+                <p class="small muted mb-0">Sistema de Gestión de Ventas y Logística</p>
+            </div>
+
+            <h1 id="titulo-login" class="h5 text-center mb-4">Acceso al sistema</h1>
+
+            @if (aviso(); as a) {
+                <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+            }
+
+            <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="correo">Correo corporativo</label>
+                    <input id="correo" type="email" class="form-control" formControlName="correo"
+                        autocomplete="username" placeholder="usuario@modepsa.com"
+                        [class.is-invalid]="invalido('correo')" aria-describedby="correo-error">
+                    @if (invalido('correo')) {
+                        <div id="correo-error" class="invalid-feedback d-block">
+                            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                            Ingrese un correo válido.
+                        </div>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="password">Contraseña</label>
+                    <div class="input-group">
+                        <input id="password" class="form-control" formControlName="password"
+                            [type]="verPassword() ? 'text' : 'password'" autocomplete="current-password"
+                            [class.is-invalid]="invalido('password')" aria-describedby="password-error">
+                        <button type="button" class="btn btn-outline-secondary"
+                            [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                            (click)="verPassword.set(!verPassword())">
+                            <i class="bi" [class.bi-eye]="!verPassword()" [class.bi-eye-slash]="verPassword()" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    @if (invalido('password')) {
+                        <div id="password-error" class="invalid-feedback d-block">
+                            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                            Ingrese su contraseña.
+                        </div>
+                    }
+                </div>
+
+                <div class="form-check mb-4">
+                    <input id="recordar" type="checkbox" class="form-check-input" formControlName="recordar">
+                    <label class="form-check-label" for="recordar">Recordar mi correo</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" [disabled]="cargando()">
+                    @if (cargando()) {
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        Validando…
+                    } @else {
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                        Ingresar al sistema
+                    }
+                </button>
+            </form>
+        </div>
+    </section>
+    <p class="pie small">Derechos reservados · MODEPSA v1.0</p>
+</main>

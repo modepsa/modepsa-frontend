@@ -1,0 +1,30 @@
+<button type="button" class="btn btn-light saltar" (click)="contenido.focus()">Saltar al contenido</button>
+
+<app-sidebar [abierto]="menuAbierto()" (cerrar)="menuAbierto.set(false)"></app-sidebar>
+
+@if (menuAbierto()) {
+    <div class="velo d-lg-none" (click)="menuAbierto.set(false)" aria-hidden="true"></div>
+}
+
+<div class="principal">
+    <header class="topbar no-print">
+        <button type="button" class="btn btn-outline-secondary d-lg-none" aria-label="Abrir menú"
+            (click)="menuAbierto.set(true)">
+            <i class="bi bi-list fs-4" aria-hidden="true"></i>
+        </button>
+        <h1 class="h5 mb-0 flex-grow-1 text-truncate">{{ titulo() }}</h1>
+        @if (auth.sesion(); as s) {
+            <div class="d-none d-md-flex align-items-center gap-2 small">
+                @if (s.sucursal) {
+                    <span class="tag"><i class="bi bi-shop" aria-hidden="true"></i> {{ s.sucursal }}</span>
+                }
+            </div>
+        }
+    </header>
+
+    <main #contenido id="contenido" class="contenido" tabindex="-1">
+        <router-outlet></router-outlet>
+    </main>
+
+    <footer class="pie no-print">Derechos reservados · MODEPSA v1.0</footer>
+</div>

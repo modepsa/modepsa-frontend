@@ -1,0 +1,34 @@
+.stat { container-type: inline-size; }
+.stat-icono {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: var(--mp-blue-soft);
+  color: var(--mp-blue);
+}
+.tono-ok .stat-icono { background: var(--mp-ok-bg); color: var(--mp-ok); }
+.tono-no .stat-icono { background: var(--mp-no-bg); color: var(--mp-no); }
+.tono-warn .stat-icono { background: var(--mp-warn-bg); color: var(--mp-warn); }
+.tono-no .stat-valor { color: var(--mp-no); }
+.stat-titulo {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mp-gray);
+}
+.stat-valor {
+  font: 800 1.75rem/1.1 'Montserrat', 'Inter', sans-serif;
+  color: #0d1530;
+  overflow-wrap: anywhere;
+}
+
+/* Tarjeta angosta (4 por fila en laptops con sidebar): icono arriba y valor más pequeño */
+@container (max-width: 250px) {
+  .card-body { flex-direction: column; align-items: flex-start !important; gap: 0.75rem !important; }
+  .stat-icono { width: 40px; height: 40px; font-size: 1.2rem; border-radius: 10px; }
+  .stat-valor { font-size: 1.4rem; }
+}
