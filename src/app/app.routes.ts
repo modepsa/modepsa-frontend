@@ -45,6 +45,8 @@ export const routes: Routes = [
         canActivate: [rolGuard],
         data: { roles: ['ALMACENERO'] },
         children: [
+          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+          { path: 'dashboard', title: 'Dashboard de Logística', loadComponent: () => import('./componentes/logistica/dashboard-logistica/dashboard-logistica').then((m) => m.DashboardLogistica) },
           { path: 'productos', title: 'Mantenedor de Productos', loadComponent: () => import('./componentes/logistica/mante-productos/mante-productos').then((m) => m.ManteProductos) },
           { path: 'transporte', title: 'Mantenedor de Transporte', loadComponent: () => import('./componentes/logistica/mante-transporte/mante-transporte').then((m) => m.ManteTransporte) },
           { path: 'despachos', title: 'Gestionar Despachos', loadComponent: () => import('./componentes/logistica/gestionar-despachos/gestionar-despachos').then((m) => m.GestionarDespachos) },

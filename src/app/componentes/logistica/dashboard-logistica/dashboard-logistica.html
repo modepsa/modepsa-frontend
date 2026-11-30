@@ -1,0 +1,53 @@
+<div class="mb-4">
+    <p class="eyebrow mb-2">Área de Logística</p>
+    <h2 class="h3 mb-1">Hola, {{ auth.sesion()?.nombres }}</h2>
+    <p class="muted mb-0">Estado del almacén y pedidos por despachar.</p>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    <div class="col"><app-stat-card titulo="Pedidos pendientes de despacho" [valor]="pendientes().length" icono="bi-box-arrow-right" tono="warn"></app-stat-card></div>
+    <div class="col"><app-stat-card titulo="Productos en stock mínimo" [valor]="productosMinimo()" icono="bi-box-seam" [tono]="productosMinimo() > 0 ? 'no' : 'ok'"></app-stat-card></div>
+    <div class="col"><app-stat-card titulo="Productos sin stock" [valor]="sinStock()" icono="bi-exclamation-octagon" [tono]="sinStock() > 0 ? 'no' : 'ok'"></app-stat-card></div>
+    <div class="col"><app-stat-card titulo="Despachos registrados hoy" [valor]="despachosHoy()" icono="bi-truck" tono="ok"></app-stat-card></div>
+</div>
+
+<div class="btn-group-gap mb-4">
+    <a class="btn btn-primary" routerLink="/logistica/despachos"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Registrar despacho</a>
+    <a class="btn btn-outline-primary" routerLink="/logistica/inventario"><i class="bi bi-boxes" aria-hidden="true"></i> Ver inventario</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <section class="card h-100">
+            <div class="card-header py-3"><h3 class="h6 mb-0">Pedidos por despachar</h3></div>
+            <ul class="list-group list-group-flush">
+                @for (v of pendientes(); track v.id) {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-3">
+                        <span>
+                            <span class="fw-semibold d-block">{{ documento(v) }} · {{ v.clienteNombre }}</span>
+                            <span class="small muted">{{ v.fechaHora | date: 'dd/MM/yyyy HH:mm' }} · {{ v.sucursalNombre }}</span>
+                        </span>
+                        <span class="tag">{{ etiqueta[v.estado] }}</span>
+                    </li>
+                } @empty {
+                    <li class="list-group-item muted py-3">No hay pedidos pendientes.</li>
+                }
+            </ul>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="card h-100">
+            <div class="card-header py-3"><h3 class="h6 mb-0"><i class="bi bi-bell-fill text-danger" aria-hidden="true"></i> Alertas de stock mínimo</h3></div>
+            <ul class="list-group list-group-flush">
+                @for (i of alertas(); track i.id) {
+                    <li class="list-group-item py-3 alerta-item">
+                        <span class="fw-semibold d-block">{{ i.articulo }}</span>
+                        <span class="small">Quedan <strong class="text-danger">{{ i.stockDisponible | number }} {{ i.unidadMedida }}</strong> · mínimo {{ i.stockMinimo | number }}</span>
+                    </li>
+                } @empty {
+                    <li class="list-group-item muted py-3">Sin alertas.</li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>
