@@ -43,6 +43,7 @@ export const routes: Routes = [
         data: { roles: ['ALMACENERO'] },
         children: [
           { path: 'productos', title: 'Mantenedor de Productos', loadComponent: () => import('./componentes/logistica/mante-productos/mante-productos').then((m) => m.ManteProductos) },
+          { path: 'transporte', title: 'Mantenedor de Transporte', loadComponent: () => import('./componentes/logistica/mante-transporte/mante-transporte').then((m) => m.ManteTransporte) },
           { path: 'inventario', title: 'Gestionar Inventario', loadComponent: () => import('./componentes/logistica/gestionar-inventario/gestionar-inventario').then((m) => m.GestionarInventario) },
         ],
       },

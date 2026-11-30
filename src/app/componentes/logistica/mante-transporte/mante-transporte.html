@@ -1,0 +1,104 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">Área de Logística</p>
+        <h2 class="h3 mb-1">Unidades de transporte</h2>
+        <p class="muted mb-0">Registre las unidades que se asignan a los despachos. Solo las activas aparecen al despachar.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="nuevo()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva unidad
+    </button>
+</div>
+
+@if (aviso(); as a) {
+    <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+}
+
+@if (formVisible()) {
+    <section class="card mb-4" aria-labelledby="t-form-transporte">
+        <div class="card-header py-3">
+            <h3 id="t-form-transporte" class="h6 mb-0">{{ editando() ? 'Editar unidad ' + editando()!.placa : 'Nueva unidad' }}</h3>
+        </div>
+        <form class="card-body" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="t-placa">Placa *</label>
+                    <input id="t-placa" class="form-control text-uppercase" formControlName="placa" maxlength="12"
+                        placeholder="ABC-123" [class.is-invalid]="invalido('placa')">
+                    @if (invalido('placa')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Entre 5 y 12 caracteres (letras, números o guion).</div>
+                    }
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="t-tipo">Tipo de unidad *</label>
+                    <input id="t-tipo" class="form-control" formControlName="tipo" list="t-tipos" [class.is-invalid]="invalido('tipo')">
+                    <datalist id="t-tipos">
+                        <option value="Camión"></option>
+                        <option value="Furgoneta"></option>
+                        <option value="Camioneta"></option>
+                        <option value="Moto"></option>
+                    </datalist>
+                    @if (invalido('tipo')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Ingrese el tipo de unidad.</div>
+                    }
+                </div>
+            </div>
+            <div class="btn-group-gap mt-4">
+                <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> {{ guardando() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="card">
+    <div class="card-header py-3 d-flex flex-wrap gap-2 align-items-center">
+        <label class="visually-hidden" for="t-buscar">Buscar</label>
+        <input id="t-buscar" type="search" class="form-control buscador" placeholder="Buscar por placa o tipo"
+            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+        <button type="button" class="btn btn-outline-secondary ms-auto" (click)="cargar()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recargar
+        </button>
+    </div>
+    @if (cargando()) {
+        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></div></div>
+    } @else if (errorCarga()) {
+        <div class="p-3">
+            <app-aviso [aviso]="{ tipo: 'error', texto: errorCarga() }" [cerrable]="false"></app-aviso>
+            <button type="button" class="btn btn-primary" (click)="cargar()">Reintentar</button>
+        </div>
+    } @else {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Placa</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (t of registros(); track t.id) {
+                        <tr>
+                            <td class="fw-semibold">{{ t.placa }}</td>
+                            <td>{{ t.tipo }}</td>
+                            <td><span class="pill pill-ok">Activo</span></td>
+                            <td class="text-end">
+                                <div class="btn-group-gap justify-content-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="editar(t)" [attr.aria-label]="'Editar ' + t.placa">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="desactivar(t)">Desactivar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="4" class="text-center muted py-4">No hay unidades de transporte registradas.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
