@@ -28,6 +28,15 @@ export const routes: Routes = [
     component: Layout,
     canActivate: [authGuard],
     children: [
+      {
+        path: 'admin',
+        canActivate: [rolGuard],
+        data: { roles: ['ADMINISTRADOR'] },
+        children: [
+          { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
+          { path: 'usuarios', title: 'Gestión de Usuarios', loadComponent: () => import('./componentes/admin/usuarios/usuarios').then((m) => m.Usuarios) },
+        ],
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -1,0 +1,207 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">Administración · API REST</p>
+        <h2 class="h3 mb-1">Usuarios del sistema</h2>
+        <p class="muted mb-0">Cree las cuentas y asigne a cada una un rol y una sucursal.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="nuevo()">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario
+    </button>
+</div>
+
+@if (aviso(); as a) {
+    <app-aviso [aviso]="a" (cerrar)="aviso.set(null)"></app-aviso>
+}
+
+@if (formVisible()) {
+    <section class="card mb-4" aria-labelledby="titulo-form">
+        <div class="card-header py-3">
+            <h3 id="titulo-form" class="h6 mb-0">
+                {{ editando() ? 'Editar usuario #' + editando()!.id : 'Registrar usuario' }}
+            </h3>
+        </div>
+        <form class="card-body" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="u-nombres">Nombres *</label>
+                    <input id="u-nombres" class="form-control" formControlName="nombres" [class.is-invalid]="invalido('nombres')">
+                    @if (invalido('nombres')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Ingrese los nombres.</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="u-apellidos">Apellidos *</label>
+                    <input id="u-apellidos" class="form-control" formControlName="apellidos" [class.is-invalid]="invalido('apellidos')">
+                    @if (invalido('apellidos')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Ingrese los apellidos.</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="u-correo">Correo corporativo *</label>
+                    <input id="u-correo" type="email" class="form-control" formControlName="correo" [class.is-invalid]="invalido('correo')">
+                    @if (invalido('correo')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Ingrese un correo válido.</div>
+                    }
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label" for="u-edad">Edad *</label>
+                    <input id="u-edad" type="number" min="18" max="100" class="form-control" formControlName="edad" [class.is-invalid]="invalido('edad')">
+                    @if (invalido('edad')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Entre 18 y 100.</div>
+                    }
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label" for="u-celular">Celular</label>
+                    <input id="u-celular" inputmode="numeric" maxlength="9" class="form-control" formControlName="celular" [class.is-invalid]="invalido('celular')">
+                    @if (invalido('celular')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> 9 dígitos, empieza con 9.</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="u-dni">DNI / RUC *</label>
+                    <input id="u-dni" inputmode="numeric" maxlength="11" class="form-control" formControlName="dni" [class.is-invalid]="invalido('dni')">
+                    @if (invalido('dni')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> 8 dígitos (DNI) u 11 dígitos (RUC).</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="u-sucursal">Sucursal *</label>
+                    <select id="u-sucursal" class="form-select" formControlName="sucursalId" [class.is-invalid]="invalido('sucursalId')">
+                        @for (s of sucursales(); track s.id) {
+                            <option [ngValue]="s.id">{{ s.nombre }}</option>
+                        }
+                    </select>
+                    @if (invalido('sucursalId')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Seleccione la sucursal.</div>
+                    }
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label" for="u-rol">Rol *</label>
+                    <select id="u-rol" class="form-select" formControlName="rol">
+                        @for (r of roles; track r) {
+                            <option [value]="r">{{ r }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 col-6">
+                    <label class="form-label" for="u-estado">Estado *</label>
+                    <select id="u-estado" class="form-select" formControlName="estado">
+                        @for (e of estados; track e) {
+                            <option [value]="e">{{ e }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="u-password">
+                        Contraseña {{ editando() ? '(déjela vacía para conservar la actual)' : '*' }}
+                    </label>
+                    <div class="input-group">
+                        <input id="u-password" class="form-control" formControlName="password" autocomplete="new-password"
+                            [type]="verPassword() ? 'text' : 'password'" [class.is-invalid]="invalido('password')">
+                        <button type="button" class="btn btn-outline-secondary"
+                            [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                            (click)="verPassword.set(!verPassword())">
+                            <i class="bi" [class.bi-eye]="!verPassword()" [class.bi-eye-slash]="verPassword()" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    @if (invalido('password')) {
+                        <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Entre 8 y 72 caracteres.</div>
+                    }
+                </div>
+            </div>
+            <div class="btn-group-gap mt-4">
+                <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+                    @if (guardando()) {
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Guardando…
+                    } @else {
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar
+                    }
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="card">
+    <div class="card-header py-3 d-flex flex-wrap gap-2 align-items-center">
+        <label class="visually-hidden" for="u-buscar">Buscar usuario</label>
+        <input id="u-buscar" type="search" class="form-control buscador" placeholder="Buscar por nombre, correo o DNI"
+            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+        <label class="visually-hidden" for="u-filtro-rol">Filtrar por rol</label>
+        <select id="u-filtro-rol" class="form-select filtro" [value]="filtroRol()" (change)="filtroRol.set($any($event.target).value)">
+            <option value="">Todos los roles</option>
+            @for (r of roles; track r) {
+                <option [value]="r">{{ r }}</option>
+            }
+        </select>
+        <button type="button" class="btn btn-outline-secondary ms-auto" (click)="cargar()" aria-label="Recargar lista">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recargar
+        </button>
+    </div>
+
+    @if (cargando()) {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></div>
+        </div>
+    } @else if (errorCarga()) {
+        <div class="p-3">
+            <app-aviso [aviso]="{ tipo: 'error', texto: errorCarga() }" [cerrable]="false"></app-aviso>
+            <button type="button" class="btn btn-primary" (click)="cargar()">Reintentar</button>
+        </div>
+    } @else {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <caption class="visually-hidden">Usuarios registrados</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Usuario</th>
+                        <th scope="col">Celular</th>
+                        <th scope="col">DNI / RUC</th>
+                        <th scope="col">Sucursal</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (u of filtrados(); track u.id) {
+                        <tr [class.fila-inactiva]="u.estado === 'INACTIVO'">
+                            <td>{{ u.id }}</td>
+                            <td>
+                                <span class="fw-semibold d-block">{{ u.nombres }} {{ u.apellidos }}</span>
+                                <span class="small muted">{{ u.correo }}</span>
+                            </td>
+                            <td>{{ u.celular || '—' }}</td>
+                            <td>{{ u.dni || '—' }}</td>
+                            <td>{{ u.sucursalNombre || '—' }}</td>
+                            <td><span class="tag">{{ u.rol }}</span></td>
+                            <td>
+                                <span class="pill" [class.pill-ok]="u.estado === 'ACTIVO'" [class.pill-neutral]="u.estado === 'INACTIVO'">
+                                    {{ u.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group-gap justify-content-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="editar(u)"
+                                        [attr.aria-label]="'Editar a ' + u.nombres">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cambiarEstado(u)"
+                                        [disabled]="esCuentaPropia(u)"
+                                        [attr.aria-label]="(u.estado === 'ACTIVO' ? 'Desactivar a ' : 'Activar a ') + u.nombres">
+                                        <i class="bi" [class.bi-person-dash]="u.estado === 'ACTIVO'" [class.bi-person-check]="u.estado === 'INACTIVO'" aria-hidden="true"></i>
+                                        <span class="d-none d-xl-inline">{{ u.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }}</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="8" class="text-center muted py-4">No hay usuarios que coincidan con la búsqueda.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
