@@ -4,12 +4,10 @@
     <p class="muted mb-0">Resumen del día en {{ auth.sesion()?.sucursal }}.</p>
 </div>
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+<div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
     <div class="col"><app-stat-card titulo="Ventas totales del día" [valor]="ventasHoy().length" icono="bi-receipt" tono="ok"></app-stat-card></div>
     <div class="col"><app-stat-card titulo="Monto vendido hoy" [valor]="(montoHoy() | currency: 'PEN' : 'symbol-narrow') ?? ''" icono="bi-cash-coin"></app-stat-card></div>
-    <div class="col"><app-stat-card titulo="Pedidos por despachar" [valor]="pendientes().length" icono="bi-truck" tono="warn"></app-stat-card></div>
-    <div class="col"><app-stat-card titulo="Productos sin stock" [valor]="sinStock()" icono="bi-exclamation-octagon" [tono]="sinStock() > 0 ? 'no' : 'ok'"></app-stat-card></div>
-</div>
+    <div class="col"><app-stat-card titulo="Pedidos por despachar" [valor]="pendientes().length" icono="bi-truck" tono="warn"></app-stat-card></div></div>
 
 <div class="btn-group-gap mb-4">
     <a class="btn btn-primary" routerLink="/ventas/facturacion"><i class="bi bi-receipt" aria-hidden="true"></i> Nueva venta</a>
@@ -18,7 +16,7 @@
 </div>
 
 <div class="row g-3">
-    <div class="col-xl-8">
+    <div class="col-12">
         <section class="card h-100">
             <div class="card-header py-3"><h3 class="h6 mb-0">Últimos comprobantes</h3></div>
             <div class="table-responsive">
@@ -41,21 +39,6 @@
                     </tbody>
                 </table>
             </div>
-        </section>
-    </div>
-    <div class="col-xl-4">
-        <section class="card h-100">
-            <div class="card-header py-3"><h3 class="h6 mb-0">Productos con poco stock</h3></div>
-            <ul class="list-group list-group-flush">
-                @for (p of bajoStock(); track p.id) {
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-3">
-                        <span><span class="fw-semibold d-block">{{ p.codigo }}</span><span class="small muted">{{ p.nombre }}</span></span>
-                        <app-stock-pill [disponible]="p.stockDisponible" [minimo]="p.stockMinimo"></app-stock-pill>
-                    </li>
-                } @empty {
-                    <li class="list-group-item muted py-3">Todo el catálogo tiene stock suficiente.</li>
-                }
-            </ul>
         </section>
     </div>
 </div>
