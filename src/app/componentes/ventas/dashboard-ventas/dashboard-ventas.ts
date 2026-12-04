@@ -37,7 +37,7 @@ export class DashboardVentas {
 
   constructor() {
     this.ventaService.listar().subscribe({ next: (v) => this.ventas.set(v), error: () => this.ventas.set([]) });
-    this.productoService.listarConStock(this.auth.sucursalId()).subscribe({
+    this.productoService.listarConStock({ sucursalId: this.auth.sucursalId() }).subscribe({
       next: (p) => this.productos.set(p),
       error: () => this.productos.set([]),
     });

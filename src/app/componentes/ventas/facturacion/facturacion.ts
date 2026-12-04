@@ -118,7 +118,7 @@ export class Facturacion {
   // Carga productos con stock de la sucursal y clientes activos
   private cargar(): void {
     this.cargando.set(true);
-    this.productoService.listarConStock(this.auth.sucursalId()).subscribe({
+    this.productoService.listarConStock({ sucursalId: this.auth.sucursalId() }).subscribe({
       next: (lista) => {
         this.productos.set(lista);
         this.cargando.set(false);

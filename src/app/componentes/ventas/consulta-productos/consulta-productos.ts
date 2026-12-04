@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ProductoService } from '../../../servicios/producto-service';
 import { AuthService } from '../../../servicios/auth-service';
@@ -19,18 +19,11 @@ export class ConsultaProductos {
   private productoService = inject(ProductoService);
   private auth = inject(AuthService);
 
-  private todos = signal<ProductoConStock[]>([]);
+  protected productos = signal<ProductoConStock[]>([]);
   protected cargando = signal(true);
   protected errorCarga = signal('');
   protected termino = signal('');
-  protected soloConStock = signal(false);
-
-  protected productos = computed(() => {
-    const q = this.termino().toLowerCase();
-    return this.todos()
-      .filter((p) => !q || `${p.codigo} ${p.nombre}`.toLowerCase().includes(q))
-      .filter((p) => !this.soloConStock() || p.stockDisponible > 0);
-  });
+  protected borrador = signal('');
 
   constructor() {
     this.cargar();
@@ -39,9 +32,9 @@ export class ConsultaProductos {
   protected cargar(): void {
     this.cargando.set(true);
     this.errorCarga.set('');
-    this.productoService.listarConStock(this.auth.sucursalId()).subscribe({
+    this.productoService.listarConStock({ sucursalId: this.auth.sucursalId(), q: this.termino() }).subscribe({
       next: (lista) => {
-        this.todos.set(lista);
+        this.productos.set(lista);
         this.cargando.set(false);
       },
       error: (e) => {
@@ -52,6 +45,12 @@ export class ConsultaProductos {
   }
 
   protected alEscribir(evento: Event): void {
-    this.termino.set((evento.target as HTMLInputElement).value.trim());
+    this.borrador.set((evento.target as HTMLInputElement).value);
+  }
+
+  // La búsqueda la hace el backend
+  protected alBuscar(): void {
+    this.termino.set(this.borrador().trim());
+    this.cargar();
   }
 }

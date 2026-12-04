@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api';
-import { Inventario, NuevoMovimiento } from '../modelos/inventario';
+import { FiltroInventario, Inventario, NuevoMovimiento } from '../modelos/inventario';
 
 // Stock por sucursal y alertas de stock mínimo: /api/inventarios
 @Injectable({
@@ -12,9 +12,14 @@ export class InventarioService {
   private http = inject(HttpClient);
   private url = `${API_URL}/inventarios`;
 
-  listar(sucursalId?: number | null): Observable<Inventario[]> {
+  // Solo envía los filtros que tienen valor
+  listar(filtro: FiltroInventario = {}): Observable<Inventario[]> {
     let params = new HttpParams();
-    if (sucursalId) params = params.set('sucursalId', sucursalId);
+    if (filtro.sucursalId) params = params.set('sucursalId', filtro.sucursalId);
+    if (filtro.articuloId) params = params.set('articuloId', filtro.articuloId);
+    if (filtro.tipo) params = params.set('tipo', filtro.tipo);
+    const q = filtro.q?.trim();
+    if (q) params = params.set('q', q);
     return this.http.get<Inventario[]>(this.url, { params });
   }
 
