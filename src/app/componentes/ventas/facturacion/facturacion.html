@@ -44,6 +44,10 @@
                             }
                         </select>
                     </div>
+                    <div class="col-sm-6 col-xxl-3">
+                        <label class="form-label" for="f-fecha">Fecha de emisión</label>
+                        <input id="f-fecha" class="form-control" readonly [value]="fechaEmision | date: 'dd/MM/yyyy'">
+                    </div>
                 </div>
             </div>
         </section>

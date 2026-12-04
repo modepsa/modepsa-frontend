@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ClienteService } from '../../../servicios/cliente-service';
 import { ProductoService } from '../../../servicios/producto-service';
@@ -30,7 +30,7 @@ const CLAVE_BORRADOR = 'modepsa.borrador-venta';
 // El backend reserva el stock en la misma transacción y responde 409 si no alcanza.
 @Component({
   selector: 'app-facturacion',
-  imports: [CurrencyPipe, RouterLink, AvisoComponent, StockPill],
+  imports: [CurrencyPipe, DatePipe, RouterLink, AvisoComponent, StockPill],
   templateUrl: './facturacion.html',
   styleUrl: './facturacion.css',
 })
@@ -41,6 +41,8 @@ export class Facturacion {
   private auth = inject(AuthService);
 
   protected readonly metodosPago = METODOS_PAGO;
+  // El comprobante se emite con la fecha del día
+  protected readonly fechaEmision = new Date();
   protected readonly nombre = nombreCliente;
 
   // Datos cargados del backend
