@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin, map, Observable } from 'rxjs';
 import { API_URL } from '../api';
 import { combinarStock, Producto, ProductoConStock, ProductoGuardar } from '../modelos/producto';
+import { FiltroInventario } from '../modelos/inventario';
 import { InventarioService } from './inventario-service';
 
 // Mantenedor de productos terminados: /api/productos
@@ -19,9 +20,10 @@ export class ProductoService {
     return this.http.get<Producto[]>(this.url);
   }
 
-  // Productos con el stock disponible en la sucursal indicada (consulta de productos y facturación)
-  listarConStock(sucursalId: number | null): Observable<ProductoConStock[]> {
-    return forkJoin([this.listar(), this.inventarioService.listar(sucursalId)]).pipe(
+  // Productos con stock; el backend aplica los filtros
+  listarConStock(filtro: FiltroInventario = {}): Observable<ProductoConStock[]> {
+    const inventarios = this.inventarioService.listar({ ...filtro, tipo: 'PRODUCTO_TERMINADO' });
+    return forkJoin([this.listar(), inventarios]).pipe(
       map(([productos, inventarios]) => combinarStock(productos, inventarios)),
     );
   }

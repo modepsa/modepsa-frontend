@@ -38,8 +38,8 @@ export class DashboardLogistica {
 
   constructor() {
     this.ventaService.pendientesDespacho().subscribe({ next: (v) => this.pendientes.set(v), error: () => this.pendientes.set([]) });
-    this.inventarioService.listar(this.auth.sucursalId()).subscribe({
-      next: (i) => this.inventarios.set(i.filter((x) => x.tipoArticulo === 'PRODUCTO_TERMINADO')),
+    this.inventarioService.listar({ sucursalId: this.auth.sucursalId(), tipo: 'PRODUCTO_TERMINADO' }).subscribe({
+      next: (i) => this.inventarios.set(i),
       error: () => this.inventarios.set([]),
     });
     this.despachoService.listar().subscribe({ next: (d) => this.despachos.set(d), error: () => this.despachos.set([]) });

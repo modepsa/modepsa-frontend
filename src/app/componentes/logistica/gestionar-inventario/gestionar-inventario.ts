@@ -5,7 +5,7 @@ import { InventarioService } from '../../../servicios/inventario-service';
 import { ProductoService } from '../../../servicios/producto-service';
 import { AuthService } from '../../../servicios/auth-service';
 import { mensajeError } from '../../../servicios/errores';
-import { Inventario, TipoMovimiento } from '../../../modelos/inventario';
+import { FiltroInventario, Inventario, TipoMovimiento } from '../../../modelos/inventario';
 import { Producto } from '../../../modelos/producto';
 import { StockPill } from '../../stock-pill/stock-pill';
 import { Aviso, AvisoComponent } from '../../aviso/aviso';
@@ -24,8 +24,11 @@ export class GestionarInventario {
   private auth = inject(AuthService);
 
   protected sucursal = computed(() => this.auth.sesion()?.sucursal ?? '');
-  protected registros = signal<Inventario[]>([]);
+  private registros = signal<Inventario[]>([]);
+  protected resultados = signal<Inventario[]>([]);
   private productos = signal<Producto[]>([]);
+  protected termino = signal('');
+  protected borrador = signal('');
   protected cargando = signal(true);
   protected guardando = signal(false);
   protected aviso = signal<Aviso | null>(null);
@@ -54,12 +57,40 @@ export class GestionarInventario {
     this.cargar();
   }
 
+  private filtro(): FiltroInventario {
+    return { sucursalId: this.auth.sucursalId(), tipo: 'PRODUCTO_TERMINADO' };
+  }
+
   protected cargar(): void {
     this.cargando.set(true);
-    forkJoin([this.inventarioService.listar(this.auth.sucursalId()), this.productoService.listar()]).subscribe({
+    forkJoin([this.inventarioService.listar(this.filtro()), this.productoService.listar()]).subscribe({
       next: ([inventarios, productos]) => {
-        this.registros.set(inventarios.filter((i) => i.tipoArticulo === 'PRODUCTO_TERMINADO'));
+        this.registros.set(inventarios);
         this.productos.set(productos);
+        this.buscar();
+      },
+      error: (e) => {
+        this.cargando.set(false);
+        this.aviso.set({ tipo: 'error', texto: mensajeError(e) });
+      },
+    });
+  }
+
+  protected alBuscar(): void {
+    this.termino.set(this.borrador().trim());
+    this.cargando.set(true);
+    this.buscar();
+  }
+
+  private buscar(): void {
+    if (!this.termino()) {
+      this.resultados.set(this.registros());
+      this.cargando.set(false);
+      return;
+    }
+    this.inventarioService.listar({ ...this.filtro(), q: this.termino() }).subscribe({
+      next: (lista) => {
+        this.resultados.set(lista);
         this.cargando.set(false);
       },
       error: (e) => {

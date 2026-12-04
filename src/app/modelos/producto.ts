@@ -14,29 +14,31 @@ export interface Producto {
 
 export type ProductoGuardar = Pick<Producto, 'codigo' | 'nombre' | 'descripcion' | 'unidadMedida' | 'precioUnitario'>;
 
-// Producto con el stock de la sucursal del usuario (une /api/productos con /api/inventarios)
+// Producto con su stock en la sucursal
 export interface ProductoConStock extends Producto {
-    inventarioId: number | null;
+    inventarioId: number;
     stockFisico: number;
     stockReservado: number;
     stockDisponible: number;
     stockMinimo: number;
 }
 
+// Une el inventario filtrado con los datos del producto
 export function combinarStock(
     productos: Producto[],
     inventarios: { id: number; articuloId: number; stockFisico: number; stockReservado: number; stockDisponible: number; stockMinimo: number }[],
 ): ProductoConStock[] {
-    const porArticulo = new Map(inventarios.map((i) => [i.articuloId, i]));
-    return productos.map((p) => {
-        const i = porArticulo.get(p.id);
-        return {
+    const porId = new Map(productos.map((p) => [p.id, p]));
+    return inventarios.flatMap((i) => {
+        const p = porId.get(i.articuloId);
+        if (!p) return [];
+        return [{
             ...p,
-            inventarioId: i?.id ?? null,
-            stockFisico: Number(i?.stockFisico ?? 0),
-            stockReservado: Number(i?.stockReservado ?? 0),
-            stockDisponible: Number(i?.stockDisponible ?? 0),
-            stockMinimo: Number(i?.stockMinimo ?? 0),
-        };
+            inventarioId: i.id,
+            stockFisico: Number(i.stockFisico),
+            stockReservado: Number(i.stockReservado),
+            stockDisponible: Number(i.stockDisponible),
+            stockMinimo: Number(i.stockMinimo),
+        }];
     });
 }
